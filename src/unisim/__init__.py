@@ -91,6 +91,14 @@ from .validation import (
     SemanticValidationError,
     validate_semantic_requirements,
 )
+from .registry import (
+    ENTRY_POINT_GROUP,
+    PLUGIN_API_VERSION,
+    BackendRegistration,
+    BackendRegistrationError,
+    discover_backends,
+    register_backend,
+)
 
 __all__ = [
     "CompiledSceneLayout",
@@ -119,6 +127,8 @@ __all__ = [
     "BackendError",
     "BodyPairContactData",
     "BodyPairContactBatch",
+    "BackendRegistration",
+    "BackendRegistrationError",
     "BenchmarkCase",
     "BenchmarkResult",
     "ADAPTER_SPECS",
@@ -129,6 +139,7 @@ __all__ = [
     "PhysicsStateLayout",
     "PhysicsStateParts",
     "PreStepControlOutput",
+    "ENTRY_POINT_GROUP",
     "FakeBackend",
     "DrakeBackend",
     "MjwarpBackend",
@@ -142,6 +153,8 @@ __all__ = [
     "IsaacSimBackend",
     "IsaacSimDependencyError",
     "OptionalDependencyError",
+    "PLUGIN_API_VERSION",
+    "SubprocessBackend",
     "MjcfSubprocessBackend",
     "SubprocessWorkerError",
     "MuJoCoBackend",
@@ -167,6 +180,8 @@ __all__ = [
     "adapter_spec",
     "create_backend",
     "create_ray_caster",
+    "discover_backends",
+    "register_backend",
     "validate_debug_overlays",
     "validate_torch_device",
     "RAY_CASTER_SPECS",

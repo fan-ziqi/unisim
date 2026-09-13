@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- Add the versioned ``unisim.backends`` third-party provider entry-point
+  contract.  ``create_backend()`` now discovers a requested external backend
+  lazily and validates its immutable registration, returned ``SimBackend``
+  identity, and declared capabilities.  Conflicting providers and all invalid
+  registrations fail closed; the built-in adapter manifest remains unchanged.
+
 ## 2.5.0 - 2026-11-02
 
 - Added whole-MJCF `same_layout` fixed variants to the Motrix packed `HOST_BRIDGE` lifecycle (#511). Construction loads and audits every source realization, routes controls, stepping, public state, body/contact/tactile sensors and selected resets through the owning per-variant runtimes, and preserves the whole-model public/native state-index contract. Reset-time mass/COM, collision friction, gravity and position-actuator gain DR compose with assignment-aware baselines; packed rollout is checked against independent per-variant backends.
