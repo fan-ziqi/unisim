@@ -11,12 +11,12 @@ from .adapters import adapter_spec
 from .contract import BackendError, SimBackend
 from .optional import OptionalDependencyError
 from .ray_query import RayCaster, ray_caster_spec
+from .registry import backend_registration, create_registered_backend
 from .scene import SceneCfg, require_scene_composition_support
 from .validation import (
     SemanticRequirements,
     validate_semantic_requirements,
 )
-from .registry import backend_registration, create_registered_backend
 
 
 def create_backend(

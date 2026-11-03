@@ -85,12 +85,6 @@ from .ray_query import (
     require_ray_trace_outputs,
     require_ray_trace_query,
 )
-from .scene_layout import CompiledSceneLayout, EntityLayout, JointLayout
-from .validation import (
-    SemanticRequirements,
-    SemanticValidationError,
-    validate_semantic_requirements,
-)
 from .registry import (
     ENTRY_POINT_GROUP,
     PLUGIN_API_VERSION,
@@ -98,6 +92,12 @@ from .registry import (
     BackendRegistrationError,
     discover_backends,
     register_backend,
+)
+from .scene_layout import CompiledSceneLayout, EntityLayout, JointLayout
+from .validation import (
+    SemanticRequirements,
+    SemanticValidationError,
+    validate_semantic_requirements,
 )
 
 __all__ = [
