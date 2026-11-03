@@ -92,6 +92,8 @@ def test_duplicate_entry_points_fail_closed(monkeypatch):
 
     with pytest.raises(BackendRegistrationError, match="multiple UniSim providers"):
         create_backend("euler")
+    with pytest.raises(BackendRegistrationError, match="multiple UniSim providers"):
+        discover_backends()
 
 
 def test_invalid_registration_and_wrong_backend_identity_fail_closed():
@@ -114,3 +116,41 @@ def test_unknown_backend_remains_closed_without_matching_entry_point(monkeypatch
 
     with pytest.raises(ValueError, match="unknown UniSim backend"):
         create_backend("not-euler")
+
+
+@pytest.mark.parametrize("wrong_identity", [False, True])
+def test_invalid_backend_releases_runtime_and_assets(monkeypatch, wrong_identity):
+    events = []
+
+    class InvalidBackend(_EulerFakeBackend):
+        backend_type = "fake" if wrong_identity else "euler"
+
+        @property
+        def capability_flags(self):
+            return frozenset()
+
+        def close(self):
+            events.append("close")
+
+        def cleanup_scene_assets(self):
+            events.append("cleanup")
+
+    monkeypatch.setattr(registry.metadata, "entry_points", lambda: [])
+    register_backend(BackendRegistration(
+        "euler", lambda *args, **kwargs: InvalidBackend(),
+        frozenset({BackendCapability.RESET})))
+    with pytest.raises(BackendRegistrationError):
+        create_backend("euler")
+    # SimBackend's finalizer may repeat its idempotent asset cleanup.
+    assert events[:2] == ["close", "cleanup"]
+
+
+def test_external_empty_semantic_requirements_do_not_query_builtin_manifest(monkeypatch):
+    from unisim import SemanticRequirements, SemanticValidationError
+
+    monkeypatch.setattr(registry.metadata, "entry_points", lambda: [])
+    register_backend(_euler_registration())
+    backend = create_backend("euler", semantic_requirements=SemanticRequirements())
+    assert backend.backend_type == "euler"
+    with pytest.raises(SemanticValidationError):
+        create_backend("euler", semantic_requirements=SemanticRequirements(features=("unknown",)))

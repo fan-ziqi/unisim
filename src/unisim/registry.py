@@ -119,22 +119,22 @@ def discover_backends() -> tuple[BackendRegistration, ...]:
     loads the entry point whose name was requested, preserving UniSim's lazy
     optional-runtime import boundary.
     """
-    for entry_point in _entry_points():
-        _load_entry_point(entry_point)
+    for name in sorted({entry_point.name for entry_point in _entry_points()}):
+        backend_registration(name)
     return tuple(_REGISTERED[name] for name in sorted(_REGISTERED))
 
 
 def backend_registration(name: str) -> BackendRegistration | None:
     """Return a registration, lazily loading only its matching entry point."""
-    registered = _REGISTERED.get(name)
-    if registered is not None:
-        return registered
     matches = [entry_point for entry_point in _entry_points() if entry_point.name == name]
     if len(matches) > 1:
         rendered = ", ".join(sorted(str(entry_point.value) for entry_point in matches))
         raise BackendRegistrationError(
             f"multiple UniSim providers claim backend {name!r}: {rendered}"
         )
+    registered = _REGISTERED.get(name)
+    if registered is not None:
+        return registered
     if not matches:
         return None
     return _load_entry_point(matches[0])
@@ -149,22 +149,35 @@ def create_registered_backend(
 ) -> SimBackend:
     """Create and validate one registered backend without adapting its state."""
     backend = registration.factory(scene, num_envs, sim_dt, **kwargs)
-    if not isinstance(backend, SimBackend):
-        raise BackendRegistrationError(
-            f"backend {registration.name!r} factory returned "
-            f"{type(backend).__name__}, not SimBackend"
-        )
-    if backend.backend_type != registration.name:
-        raise BackendRegistrationError(
-            f"backend {registration.name!r} factory returned backend_type "
-            f"{backend.backend_type!r}"
-        )
-    missing = registration.capabilities.difference(backend.capability_flags)
-    if missing:
-        raise BackendRegistrationError(
-            f"backend {registration.name!r} did not expose declared capabilities: "
-            f"{sorted(capability.value for capability in missing)}"
-        )
+    try:
+        if not isinstance(backend, SimBackend):
+            raise BackendRegistrationError(
+                f"backend {registration.name!r} factory returned "
+                f"{type(backend).__name__}, not SimBackend"
+            )
+        if backend.backend_type != registration.name:
+            raise BackendRegistrationError(
+                f"backend {registration.name!r} factory returned backend_type "
+                f"{backend.backend_type!r}"
+            )
+        missing = registration.capabilities.difference(backend.capability_flags)
+        if missing:
+            raise BackendRegistrationError(
+                f"backend {registration.name!r} did not expose declared capabilities: "
+                f"{sorted(capability.value for capability in missing)}"
+            )
+    except BaseException as error:
+        if isinstance(backend, SimBackend):
+            try:
+                try:
+                    close = getattr(backend, "close", None)
+                    if callable(close):
+                        close()
+                finally:
+                    backend.cleanup_scene_assets()
+            except BaseException as cleanup_error:
+                raise error from cleanup_error
+        raise
     return backend
 
 

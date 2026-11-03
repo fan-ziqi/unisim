@@ -7,7 +7,7 @@ from collections.abc import Sequence
 from dataclasses import replace
 from typing import Any, cast
 
-from .adapters import adapter_spec
+from .adapters import ADAPTER_SPECS, adapter_spec
 from .contract import BackendError, SimBackend
 from .optional import OptionalDependencyError
 from .ray_query import RayCaster, ray_caster_spec
@@ -40,8 +40,8 @@ def create_backend(
         raise TypeError("semantic_requirements must be SemanticRequirements or None")
     from .capabilities import CapabilityReport, CapabilityScope, get_adapter_capabilities
 
-    if backend_type == "fake":
-        declaration = CapabilityReport(CapabilityScope("fake", semantic_requirements.profile))
+    if backend_type == "fake" or backend_type not in {spec.name for spec in ADAPTER_SPECS}:
+        declaration = CapabilityReport(CapabilityScope(backend_type, semantic_requirements.profile))
     else:
         declaration = get_adapter_capabilities(backend_type, profile=semantic_requirements.profile)
     # These keys are aggregated from the existing instance capabilities, never
