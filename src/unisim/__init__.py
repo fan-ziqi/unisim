@@ -154,7 +154,6 @@ __all__ = [
     "IsaacSimDependencyError",
     "OptionalDependencyError",
     "PLUGIN_API_VERSION",
-    "SubprocessBackend",
     "MjcfSubprocessBackend",
     "SubprocessWorkerError",
     "MuJoCoBackend",

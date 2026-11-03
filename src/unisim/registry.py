@@ -159,7 +159,7 @@ def create_registered_backend(
             f"backend {registration.name!r} factory returned backend_type "
             f"{backend.backend_type!r}"
         )
-    missing = registration.capabilities.difference(backend.capabilities)
+    missing = registration.capabilities.difference(backend.capability_flags)
     if missing:
         raise BackendRegistrationError(
             f"backend {registration.name!r} did not expose declared capabilities: "
