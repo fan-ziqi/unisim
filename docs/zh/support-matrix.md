@@ -14,6 +14,7 @@
 | SuperDex | `unisim.SuperDexBackend` | `uv sync --extra superdex`，CPython 3.12 或 3.13，SuperDex 1.3.0 | 实验性 CPU；见[配置说明](superdex.md) |
 | IsaacGym | `unisim.IsaacGymBackend` | `uv sync --extra isaacgym`（空 extra）加专用 Python 3.8 worker | available |
 | IsaacSim | `unisim.IsaacSimBackend` | `uv sync --extra isaacsim`（空 extra）加专用 IsaacSim 或 IsaacLab worker | available |
+| Euler | `unisim.EulerBackend` | `pip install "unisim-core[euler]"`（`euler-unisim`）加原生 `libeuler` | available；见[配置说明](euler.md) |
 
 Motrix GPU（`motrix_gpu`）支持单机器人整体 MJCF 和任务片段训练，提供 CUDA Torch 状态、命名传感器、连杆跟踪、选行与 packed reset，并支持固定宽度重置掩码的外部 Torch CUDA Graph。常规步进通过 CUDA event 对专用 Warp stream 排序。选行重置会刷新运动学，姿态相关传感器随之更新，加速度和接触值来自上一个已求解子步。几何体对的 `data="found"` 接触传感器返回标量标志。根据模型可支持关节驱动增益、连杆质量和质心、几何体摩擦的重置随机化。暂不支持 portable entities、固定变体、生成地形或 host 控制回调。`motrix-gpu` extra 使用 Warp 1.17.0，可与任一 MuJoCo 版本线分别安装。
 

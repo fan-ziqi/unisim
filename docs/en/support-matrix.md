@@ -14,6 +14,7 @@
 | SuperDex | `unisim.SuperDexBackend` | `uv sync --extra superdex`, CPython 3.12 or 3.13, SuperDex 1.3.0 | experimental CPU; see the [profile](superdex.md) |
 | IsaacGym | `unisim.IsaacGymBackend` | `uv sync --extra isaacgym` (empty extra) plus a dedicated Python 3.8 worker | available |
 | IsaacSim | `unisim.IsaacSimBackend` | `uv sync --extra isaacsim` (empty extra) plus a dedicated IsaacSim or IsaacLab worker | available |
+| Euler | `unisim.EulerBackend` | `pip install "unisim-core[euler]"` (`euler-unisim`) plus native `libeuler` | available; see the [profile](euler.md) |
 
 Motrix GPU (`motrix_gpu`) supports whole MJCF scenes and task fragments for single-articulation training. It exposes CUDA Torch state, named sensors, tracked links, selected and packed reset, and external Torch CUDA graph capture with fixed-width reset masks. Eager stepping uses an engine-owned Warp stream ordered by CUDA events. Selected reset republishes kinematics, while acceleration and contact readings describe the last solved substep. Authored geom-pair `data="found"` contact sensors return scalar flags. Model-specific reset support includes joint actuator gains, link mass/COM and geom friction. Portable entities, fixed variants, generated terrain and host control callbacks are unsupported. The `motrix-gpu` extra is compatible with either MuJoCo/Warp line separately on Warp 1.17.0.
 
