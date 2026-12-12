@@ -132,57 +132,57 @@ Drake 适配器转发可选的引擎物理配置：`create_backend("drake", ...,
 下表由 `src/unisim/capabilities/inventory.py` 中的 `get_adapter_capabilities()` 生成；运行 `uv run scripts/diagnostics/check_support.py --check-docs` 校验，或用 `--write-docs` 同步生成两种语言。这些是源码审查声明，不是真实运行验证。`exact` 仅针对所述子集；`approximate` 要求逐项授权，`unsupported` 拒绝对应请求，`unknown` 不承诺支持。`*` 表示必须满足声明中的配置条件；原因、条件和固定版本源码证据可从公共报告查询。当前只声明 default profile；未知 profile 保持未知。
 
 <!-- semantic-inventory:start -->
-| Feature | mujoco | motrix | motrix_gpu | drake | mjwarp | newton | superdex | genesis | isaacgym | isaacsim |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `asset.mjcf` | exact | exact | exact | exact | exact | exact | exact | exact | exact | exact |
-| `asset.urdf` | unknown | unknown | unknown | unknown | unknown | unknown | unknown | unknown | unsupported | unsupported |
-| `entity.single_articulation` | exact | exact | exact | exact | exact | exact | exact | exact | exact | exact |
-| `entity.multiple` | exact* | exact* | unsupported | exact* | exact* | exact* | exact* | exact* | exact* | exact* |
-| `entity.gravity_disable` | unsupported* | unknown | unknown | unknown | unsupported* | unknown | unknown | unknown | exact* | exact* |
-| `entity.joint_velocity_limit` | unsupported* | unknown | unknown | unknown | unsupported* | unknown | unknown | unknown | unsupported* | exact* |
-| `root.free` | exact | exact* | exact | exact | exact | exact | exact | exact | exact | exact |
-| `root.fixed` | exact | exact* | exact | exact | exact | exact* | exact | exact* | exact* | exact* |
-| `joint.hinge` | exact | exact | exact | exact | exact | exact | exact | exact | exact | exact |
-| `joint.slide` | exact | exact | exact | exact | exact | exact | exact | exact | exact | exact |
-| `joint.ball` | exact | unknown | unknown | unknown | exact | exact* | unsupported | unknown | unknown | unknown |
-| `actuator.motor` | exact | unknown | exact | unknown | exact | exact | exact | unsupported | unsupported | unsupported |
-| `actuator.position` | exact | exact | unknown | unknown | exact | unknown | unknown | exact | exact | exact |
-| `collision.rigid` | exact | exact | exact | exact | exact | exact | approximate* | exact | exact | exact |
-| `collision.self` | exact* | unknown | unknown | unknown | exact* | unknown | unknown | unknown | exact* | exact* |
-| `collision.exclude` | exact* | unknown | unknown | unknown | exact* | exact* | unknown | unknown | unknown | unknown |
-| `contact.query` | exact | exact | unknown | unknown | exact | exact | approximate* | approximate* | approximate* | approximate* |
-| `terrain.heightfield` | exact | exact | unknown | unknown | exact | unknown | unsupported | unknown | unknown | unknown |
-| `sensor.imu` | exact | unknown | unknown | unknown | exact | approximate | approximate | approximate | unsupported | unsupported |
-| `sensor.gyro` | unknown | unknown | unknown | unknown | unknown | unknown | unknown | unknown | approximate | approximate |
-| `reset.state` | exact | exact | exact | exact | exact | exact | exact | exact | exact | exact |
-| `dr.interval.body_force` | unknown | unknown | unknown | unknown | unknown | unknown | unknown | unknown | unknown | unknown |
-| `state.final_refresh` | exact* | unsupported | unknown | unknown | exact | unknown | unknown | unknown | unknown | unknown |
-| `state.sensor_refresh` | exact | exact | unknown | unknown | exact | unknown | unknown | unknown | unknown | unknown |
-| `state.callback_refresh` | exact* | unknown | unknown | unknown | exact | unknown | unknown | unknown | unknown | exact* |
-| `variant.same_layout` | unknown | unknown | unknown | unknown | unknown | unknown | unknown | unknown | unknown | unknown |
-| `tensor.execution` | exact | exact | exact | exact | exact | exact | exact | exact | exact | exact |
-| `tensor.state_views` | exact | exact | exact | exact | exact | exact | exact | exact | exact | exact |
-| `tensor.state_fields` | exact | exact | exact | exact | exact | exact | exact | exact | exact | exact |
-| `tensor.sensor_views` | exact | exact | exact | exact | exact | exact | exact | exact | exact | exact |
-| `tensor.stepping` | exact | exact | exact | exact | exact | exact | exact | exact | exact | exact |
-| `tensor.generalized_force_injection` | exact | unknown | unknown | exact* | exact | exact | exact | unknown | unknown | unknown |
-| `tensor.floating_root_servo` | exact | unknown | unknown | unknown | exact | unknown | unknown | unknown | unknown | unknown |
-| `tensor.actuator_gain_scaling` | unknown | unknown | unknown | unknown | exact | exact | unknown | unknown | unknown | unknown |
-| `tensor.selected_reset` | exact | exact | exact | exact | exact | exact | exact | exact | exact | exact |
-| `tensor.selected_reset_publication` | exact | exact | exact | unknown | exact | unknown | unknown | unknown | exact | exact |
-| `tensor.reset_randomization` | unknown | unknown | exact | unsupported | unsupported | exact | unsupported | exact | exact | exact |
-| `tensor.device_reset_randomization` | exact | exact | exact | unsupported | exact | exact | unsupported | exact | exact | exact |
-| `tensor.packed_reset` | exact | exact | exact | unknown | exact | exact | unknown | exact | exact | exact |
-| `tensor.packed_reset_mocap` | exact | unsupported | unsupported | unknown | unsupported | unsupported | unknown | unsupported | unsupported | unsupported |
-| `tensor.fixed_variants` | unknown | unknown | unsupported | unsupported | unsupported | unsupported | unsupported | unsupported | unsupported | unsupported |
-| `tensor.host_pre_step_control` | unsupported | unsupported | unsupported | unsupported | unsupported | unsupported | unsupported | unsupported | unsupported | unsupported |
-| `tensor.packed_host_bridge` | exact | exact | unsupported | exact | unsupported | unsupported | exact | unsupported | unsupported | unsupported |
-| `tensor.process_topology` | exact | exact | exact | exact | exact | exact | exact | exact | exact | exact |
-| `tensor.data_plane` | exact | exact | exact | exact | exact | exact | exact | exact | exact | exact |
-| `tensor.stream_event_ownership` | exact | exact | exact | exact | exact | exact | exact | exact | exact | exact |
-| `tensor.torch_devices` | exact | exact | exact | exact | exact | exact | exact | exact | exact | exact |
-| `tensor.tracked_body_views` | unknown | unknown | exact | unknown | exact | exact | unknown | unknown | unknown | exact |
-| `tensor.batched_body_pair_contacts` | unknown | unknown | unknown | unknown | exact | exact | unknown | unknown | unknown | unknown |
+| Feature | mujoco | motrix | motrix_gpu | drake | mjwarp | newton | superdex | genesis | isaacgym | isaacsim | euler |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `asset.mjcf` | exact | exact | exact | exact | exact | exact | exact | exact | exact | exact | exact |
+| `asset.urdf` | unknown | unknown | unknown | unknown | unknown | unknown | unknown | unknown | unsupported | unsupported | unknown |
+| `entity.single_articulation` | exact | exact | exact | exact | exact | exact | exact | exact | exact | exact | exact |
+| `entity.multiple` | exact* | exact* | unsupported | exact* | exact* | exact* | exact* | exact* | exact* | exact* | exact* |
+| `entity.gravity_disable` | unsupported* | unknown | unknown | unknown | unsupported* | unknown | unknown | unknown | exact* | exact* | unsupported* |
+| `entity.joint_velocity_limit` | unsupported* | unknown | unknown | unknown | unsupported* | unknown | unknown | unknown | unsupported* | exact* | unsupported* |
+| `root.free` | exact | exact* | exact | exact | exact | exact | exact | exact | exact | exact | exact |
+| `root.fixed` | exact | exact* | exact | exact | exact | exact* | exact | exact* | exact* | exact* | exact |
+| `joint.hinge` | exact | exact | exact | exact | exact | exact | exact | exact | exact | exact | exact |
+| `joint.slide` | exact | exact | exact | exact | exact | exact | exact | exact | exact | exact | exact |
+| `joint.ball` | exact | unknown | unknown | unknown | exact | exact* | unsupported | unknown | unknown | unknown | exact |
+| `actuator.motor` | exact | unknown | exact | unknown | exact | exact | exact | unsupported | unsupported | unsupported | exact |
+| `actuator.position` | exact | exact | unknown | unknown | exact | unknown | unknown | exact | exact | exact | exact |
+| `collision.rigid` | exact | exact | exact | exact | exact | exact | approximate* | exact | exact | exact | exact |
+| `collision.self` | exact* | unknown | unknown | unknown | exact* | unknown | unknown | unknown | exact* | exact* | exact* |
+| `collision.exclude` | exact* | unknown | unknown | unknown | exact* | exact* | unknown | unknown | unknown | unknown | exact* |
+| `contact.query` | exact | exact | unknown | unknown | exact | exact | approximate* | approximate* | approximate* | approximate* | exact |
+| `terrain.heightfield` | exact | exact | unknown | unknown | exact | unknown | unsupported | unknown | unknown | unknown | exact |
+| `sensor.imu` | exact | unknown | unknown | unknown | exact | approximate | approximate | approximate | unsupported | unsupported | exact |
+| `sensor.gyro` | unknown | unknown | unknown | unknown | unknown | unknown | unknown | unknown | approximate | approximate | unknown |
+| `reset.state` | exact | exact | exact | exact | exact | exact | exact | exact | exact | exact | exact |
+| `dr.interval.body_force` | unknown | unknown | unknown | unknown | unknown | unknown | unknown | unknown | unknown | unknown | unknown |
+| `state.final_refresh` | exact* | unsupported | unknown | unknown | exact | unknown | unknown | unknown | unknown | unknown | exact |
+| `state.sensor_refresh` | exact | exact | unknown | unknown | exact | unknown | unknown | unknown | unknown | unknown | exact |
+| `state.callback_refresh` | exact* | unknown | unknown | unknown | exact | unknown | unknown | unknown | unknown | exact* | exact |
+| `variant.same_layout` | unknown | unknown | unknown | unknown | unknown | unknown | unknown | unknown | unknown | unknown | unknown |
+| `tensor.execution` | exact | exact | exact | exact | exact | exact | exact | exact | exact | exact | exact |
+| `tensor.state_views` | exact | exact | exact | exact | exact | exact | exact | exact | exact | exact | exact |
+| `tensor.state_fields` | exact | exact | exact | exact | exact | exact | exact | exact | exact | exact | exact |
+| `tensor.sensor_views` | exact | exact | exact | exact | exact | exact | exact | exact | exact | exact | exact |
+| `tensor.stepping` | exact | exact | exact | exact | exact | exact | exact | exact | exact | exact | exact |
+| `tensor.generalized_force_injection` | exact | unknown | unknown | exact* | exact | exact | exact | unknown | unknown | unknown | exact |
+| `tensor.floating_root_servo` | exact | unknown | unknown | unknown | exact | unknown | unknown | unknown | unknown | unknown | exact |
+| `tensor.actuator_gain_scaling` | unknown | unknown | unknown | unknown | exact | exact | unknown | unknown | unknown | unknown | exact |
+| `tensor.selected_reset` | exact | exact | exact | exact | exact | exact | exact | exact | exact | exact | exact |
+| `tensor.selected_reset_publication` | exact | exact | exact | unknown | exact | unknown | unknown | unknown | exact | exact | exact |
+| `tensor.reset_randomization` | unknown | unknown | exact | unsupported | unsupported | exact | unsupported | exact | exact | exact | exact |
+| `tensor.device_reset_randomization` | exact | exact | exact | unsupported | exact | exact | unsupported | exact | exact | exact | exact |
+| `tensor.packed_reset` | exact | exact | exact | unknown | exact | exact | unknown | exact | exact | exact | exact |
+| `tensor.packed_reset_mocap` | exact | unsupported | unsupported | unknown | unsupported | unsupported | unknown | unsupported | unsupported | unsupported | exact |
+| `tensor.fixed_variants` | unknown | unknown | unsupported | unsupported | unsupported | unsupported | unsupported | unsupported | unsupported | unsupported | exact |
+| `tensor.host_pre_step_control` | unsupported | unsupported | unsupported | unsupported | unsupported | unsupported | unsupported | unsupported | unsupported | unsupported | unsupported |
+| `tensor.packed_host_bridge` | exact | exact | unsupported | exact | unsupported | unsupported | exact | unsupported | unsupported | unsupported | exact |
+| `tensor.process_topology` | exact | exact | exact | exact | exact | exact | exact | exact | exact | exact | exact |
+| `tensor.data_plane` | exact | exact | exact | exact | exact | exact | exact | exact | exact | exact | exact |
+| `tensor.stream_event_ownership` | exact | exact | exact | exact | exact | exact | exact | exact | exact | exact | exact |
+| `tensor.torch_devices` | exact | exact | exact | exact | exact | exact | exact | exact | exact | exact | exact |
+| `tensor.tracked_body_views` | unknown | unknown | exact | unknown | exact | exact | unknown | unknown | unknown | exact | exact |
+| `tensor.batched_body_pair_contacts` | unknown | unknown | unknown | unknown | exact | exact | unknown | unknown | unknown | unknown | exact |
 <!-- semantic-inventory:end -->
 
 DR、播放、body wrench 和 fixed-variant 能力仍由既有实例 API 提供权威信息。静态清单有意将依赖这些来源的项目保留为 unknown；`backend.get_capabilities()` 聚合实例权威声明。多个逻辑实体分区不代表任意多 articulation 组合。URDF 调研和未合并分支不构成当前支持。IsaacSim legacy 路径预留的零接触缓冲区既不代表有效接触查询，也不代表没有物理接触。映射场景把具名 geom-pair `contact data="force" reduce="netforce"` 声明近似为有序 rigid-body pair reporter 并路由到专用 PhysX 碰撞对力槽位：力报告在 source body 上，并跨其与 target body 的全部 collision shape 和 patch 聚合；塌缩到同一有序 body pair 的重复声明快速失败。Wildcard body-net force（省略 `geom2`）与 body-net `data="found"` 标志路由到批量逐 entity PhysX contact view；model-file 场景的一切 contact 声明均快速失败。Isaac worker 的传感器支持 gyro 重建，但拒绝 accelerometer。

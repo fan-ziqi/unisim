@@ -37,6 +37,7 @@ ADAPTER_SPECS: tuple[AdapterSpec, ...] = (
     AdapterSpec("genesis", "genesis", "available"),
     AdapterSpec("isaacgym", "isaacgym", "available"),
     AdapterSpec("isaacsim", "isaacsim", "available"),
+    AdapterSpec("euler", "euler", "available"),
 )
 
 

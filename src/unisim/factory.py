@@ -129,8 +129,10 @@ def _create_backend(
             raise ValueError("tracked_body_names must contain non-empty body names")
         if len(set(tracked_body_names)) != len(tracked_body_names):
             raise ValueError(f"tracked_body_names must be unique: {tuple(tracked_body_names)}")
-    if tracked_body_names is not None and backend_type not in {"mujoco", "mjwarp"}:
-        raise TypeError("tracked_body_names is only supported by the mujoco and mjwarp backends")
+    if tracked_body_names is not None and backend_type not in {"mujoco", "mjwarp", "euler"}:
+        raise TypeError(
+            "tracked_body_names is only supported by the mujoco, mjwarp, and euler backends"
+        )
     if tracked_body_names is not None and not body_state_required:
         raise ValueError("tracked_body_names requires body_state_required=True")
     refresh_pre_step_body_state = kwargs.pop("refresh_pre_step_body_state", None)
@@ -239,6 +241,11 @@ def _create_backend(
     isaacsim_max_depenetration_velocity = kwargs.pop("isaacsim_max_depenetration_velocity", None)
     isaacsim_gpu_max_rigid_contact_count = kwargs.pop("isaacsim_gpu_max_rigid_contact_count", None)
     isaacsim_gpu_max_rigid_patch_count = kwargs.pop("isaacsim_gpu_max_rigid_patch_count", None)
+    euler_native_library_path = kwargs.pop("euler_native_library_path", None)
+    euler_mjcf_resource_root = kwargs.pop("euler_mjcf_resource_root", None)
+    euler_num_workers = kwargs.pop("euler_num_workers", None)
+    euler_integrator = kwargs.pop("euler_integrator", None)
+    euler_use_gpu = kwargs.pop("euler_use_gpu", False)
 
     if backend_type == "mujoco":
         from .backend.mujoco.backend import MuJoCoBackend
@@ -516,6 +523,30 @@ def _create_backend(
         if isaacsim_gpu_max_rigid_patch_count is not None:
             kwargs["gpu_max_rigid_patch_count"] = isaacsim_gpu_max_rigid_patch_count
         return IsaacSimBackend(scene, num_envs, sim_dt, **kwargs)
+    if backend_type == "euler":
+        from .backend.euler import EulerBackend
+
+        if body_state_required:
+            kwargs["add_body_sensors"] = True
+            if tracked_body_names is not None:
+                kwargs["tracked_body_names"] = tracked_body_names
+        if position_actuator_gains is not None:
+            kwargs["position_actuator_gains"] = position_actuator_gains
+        if iterations is not None:
+            kwargs["iterations"] = iterations
+        if cpu_ids is not None:
+            kwargs["cpu_ids"] = cpu_ids
+        if euler_native_library_path is not None:
+            kwargs["native_library_path"] = euler_native_library_path
+        if euler_mjcf_resource_root is not None:
+            kwargs["mjcf_resource_root"] = euler_mjcf_resource_root
+        if euler_num_workers is not None:
+            kwargs["num_workers"] = euler_num_workers
+        if euler_integrator is not None:
+            kwargs["integrator"] = euler_integrator
+        if euler_use_gpu:
+            kwargs["use_gpu"] = True
+        return EulerBackend(cast(SceneCfg, scene), num_envs, sim_dt, **kwargs)
     # Every backend in the manifest has a concrete public adapter.  Optional
     # SDK/worker availability is diagnosed by that adapter at construction;
     # this branch is retained only as a guard for future manifest mistakes.

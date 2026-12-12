@@ -94,6 +94,7 @@ def test_adapter_manifest_covers_roadmap_backends() -> None:
         "genesis",
         "isaacgym",
         "isaacsim",
+        "euler",
     }
 
 
@@ -121,7 +122,8 @@ def test_factory_scopes_pre_step_body_state_refresh_to_mujoco() -> None:
 
 def test_factory_scopes_tracked_body_names_to_mujoco_and_mjwarp() -> None:
     with np.testing.assert_raises_regex(
-        TypeError, "tracked_body_names is only supported by the mujoco and mjwarp backends"
+        TypeError,
+        "tracked_body_names is only supported by the mujoco, mjwarp, and euler backends",
     ):
         create_backend("fake", num_envs=1, num_actuators=1, tracked_body_names=("root",))
 

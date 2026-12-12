@@ -18,6 +18,7 @@ def test_manifest_covers_all_current_backends():
         "genesis",
         "isaacgym",
         "isaacsim",
+        "euler",
     }
     assert all(spec.status == "available" for spec in unisim.ADAPTER_SPECS)
 
@@ -35,6 +36,7 @@ def test_manifest_covers_all_current_backends():
         ("genesis", "GenesisBackend"),
         ("isaacgym", "IsaacGymBackend"),
         ("isaacsim", "IsaacSimBackend"),
+        ("euler", "EulerBackend"),
     ],
 )
 def test_every_manifest_adapter_has_a_lazy_public_class(backend_type: str, export_name: str):
@@ -48,7 +50,7 @@ def test_every_manifest_adapter_has_a_lazy_public_class(backend_type: str, expor
 
 @pytest.mark.parametrize(
     "backend_type",
-    ["mujoco", "motrix", "motrix_gpu", "drake", "mjwarp", "newton", "genesis", "superdex"],
+    ["mujoco", "motrix", "motrix_gpu", "drake", "mjwarp", "newton", "genesis", "superdex", "euler"],
 )
 def test_in_process_adapters_require_scene(backend_type):
     with pytest.raises(ValueError, match="requires a SceneCfg"):
@@ -265,4 +267,58 @@ def test_protocol_round_trip():
     assert decode_message(pack_message("PING", {"value": 1})) == {
         "cmd": "PING",
         "payload": {"value": 1},
+    }
+
+
+def test_euler_fails_closed_when_optional_package_missing(tmp_path, monkeypatch):
+    from unisim.backend import euler as euler_pkg
+    from unisim.scene import SceneCfg
+
+    def _missing():
+        raise OptionalDependencyError("missing euler_unisim")
+
+    monkeypatch.setattr(euler_pkg, "_load_euler_backend_class", _missing)
+    with pytest.raises(OptionalDependencyError, match="missing euler_unisim"):
+        unisim.create_backend("euler", scene=SceneCfg(model_file=str(tmp_path / "robot.xml")))
+
+
+def test_factory_routes_euler_options(tmp_path, monkeypatch):
+    from unisim.backend import euler as euler_pkg
+    from unisim.scene import SceneCfg
+
+    calls: list[dict[str, object]] = []
+
+    class _RoutedBackend:
+        def __init__(self, *args: object, **kwargs: object) -> None:
+            calls.append({"args": args, "kwargs": kwargs})
+
+    monkeypatch.setattr(euler_pkg, "_load_euler_backend_class", lambda: _RoutedBackend)
+    scene = SceneCfg(model_file=str(tmp_path / "euler.xml"))
+    unisim.create_backend(
+        "euler",
+        scene=scene,
+        num_envs=4,
+        sim_dt=0.002,
+        body_state_required=True,
+        tracked_body_names=("torso",),
+        iterations=20,
+        cpu_ids=[0, 1],
+        euler_native_library_path="/tmp/libeuler.so",
+        euler_mjcf_resource_root="/tmp/assets",
+        euler_num_workers=4,
+        euler_integrator="implicitfast",
+        euler_use_gpu=True,
+    )
+
+    assert len(calls) == 1
+    assert calls[0]["kwargs"] == {
+        "add_body_sensors": True,
+        "tracked_body_names": ("torso",),
+        "iterations": 20,
+        "cpu_ids": [0, 1],
+        "native_library_path": "/tmp/libeuler.so",
+        "mjcf_resource_root": "/tmp/assets",
+        "num_workers": 4,
+        "integrator": "implicitfast",
+        "use_gpu": True,
     }

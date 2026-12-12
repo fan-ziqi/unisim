@@ -382,6 +382,7 @@ def test_static_tensor_matrix_covers_every_declared_feature() -> None:
         "genesis",
         "isaacgym",
         "isaacsim",
+        "euler",
     ):
         report = get_adapter_capabilities(name)
         assert {item.feature for item in report.declarations} == set(FEATURES)
@@ -487,8 +488,9 @@ def test_tensor_platform_matrix_matches_reviewed_backend_boundaries() -> None:
         "isaacgym",
         "isaacsim",
         "superdex",
+        "euler",
     }
-    for name in ("mujoco", "motrix", "drake", "superdex"):
+    for name in ("mujoco", "motrix", "drake", "superdex", "euler"):
         profile = profiles[name]
         assert profile.execution.value == "host_bridge"
         assert profile.process_topology.value == "in_process"
@@ -582,15 +584,23 @@ def test_tensor_platform_matrix_projects_capability_semantics_without_promotion(
 
         if profile.adapter in {"mujoco", "motrix"}:
             expected_runtime_negotiated = SupportLevel.UNKNOWN
-        elif profile.adapter in {"genesis", "motrix_gpu", "newton", "isaacgym", "isaacsim"}:
+        elif profile.adapter in {
+            "genesis",
+            "motrix_gpu",
+            "newton",
+            "isaacgym",
+            "isaacsim",
+            "euler",
+        }:
             expected_runtime_negotiated = SupportLevel.EXACT
         else:
             expected_runtime_negotiated = SupportLevel.UNSUPPORTED
-        expected_fixed_variants = (
-            SupportLevel.UNKNOWN
-            if profile.adapter in {"mujoco", "motrix"}
-            else SupportLevel.UNSUPPORTED
-        )
+        if profile.adapter in {"mujoco", "motrix"}:
+            expected_fixed_variants = SupportLevel.UNKNOWN
+        elif profile.adapter == "euler":
+            expected_fixed_variants = SupportLevel.EXACT
+        else:
+            expected_fixed_variants = SupportLevel.UNSUPPORTED
         assert profile.reset_randomization is expected_runtime_negotiated
         assert profile.fixed_variants is expected_fixed_variants
         assert profile.host_pre_step_control is SupportLevel.UNSUPPORTED

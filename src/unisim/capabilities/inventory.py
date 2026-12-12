@@ -136,6 +136,12 @@ _TENSOR_PLATFORM_BOUNDARIES: dict[str, _TensorPlatformBoundary] = {
         TensorDataPlane.HOST_BRIDGE,
         ("cpu", "cuda"),
     ),
+    "euler": _TensorPlatformBoundary(
+        TensorExecution.HOST_BRIDGE,
+        TensorProcessTopology.IN_PROCESS,
+        TensorDataPlane.HOST_BRIDGE,
+        ("cpu", "cuda"),
+    ),
     "mjwarp": _TensorPlatformBoundary(
         TensorExecution.DEVICE_RESIDENT,
         TensorProcessTopology.IN_PROCESS,
@@ -186,6 +192,7 @@ _TENSOR_WORKER_REQUIREMENTS = {
     "genesis": "In-process; no external Python worker",
     "isaacgym": "Dedicated external Python 3.8 worker; host Python paths are not inherited",
     "isaacsim": "Dedicated external Python 3.11 worker; host Python paths are not inherited",
+    "euler": "In-process; no external Python worker",
 }
 
 
@@ -210,6 +217,8 @@ def get_adapter_capabilities(name: str, profile: str = "default") -> CapabilityR
     source_path = f"src/unisim/backend/{name}/backend.py"
     if name in {"isaacgym", "isaacsim"}:
         source_path = f"src/unisim/backend/{name}/worker.py"
+    elif name == "euler":
+        source_path = "src/unisim/backend/euler/__init__.py"
     evidence = CapabilityEvidence(
         kind="source",
         source=f"https://github.com/unilabsim/unisim/blob/{SOURCE_REVISION}/{source_path}",
@@ -347,6 +356,89 @@ def get_adapter_capabilities(name: str, profile: str = "default") -> CapabilityR
             "tensor.packed_reset_mocap",
             exact,
             "Selected kinematic entity-root poses cross the explicit host bridge at commit",
+        )
+        declare("tensor.host_pre_step_control", unsupported, "Host callbacks remain NumPy-only")
+        declare("tensor.packed_host_bridge", exact, "Persistent packed host-bridge plan")
+        declare("tensor.process_topology", exact, "in_process")
+        declare("tensor.data_plane", exact, "host_bridge")
+        declare(
+            "tensor.stream_event_ownership",
+            exact,
+            "Caller Torch stream with per-packed-boundary synchronization",
+        )
+        declare("tensor.torch_devices", exact, "CPU and CUDA")
+    elif name == "euler":
+        declare(
+            "tensor.execution",
+            exact,
+            "HOST_BRIDGE, in-process packed accelerator/host boundaries (optional native GPU step)",
+        )
+        declare("tensor.state_views", exact, "Euler public tensor state views")
+        declare("tensor.state_fields", exact, "qpos, qvel, ctrl, and time")
+        declare("tensor.sensor_views", exact, "Euler public named/tracked tensor sensor views")
+        declare("tensor.stepping", exact, "Euler tensor stepping")
+        declare(
+            "tensor.generalized_force_injection",
+            exact,
+            "Persistent per-substep joint_f/body_f injection through set_generalized_force_tensor",
+        )
+        declare(
+            "tensor.floating_root_servo",
+            exact,
+            "Per-substep floating-root SE(3) servo with persistent targets and reset gains",
+        )
+        declare(
+            "tensor.actuator_gain_scaling",
+            exact,
+            "Persistent authored-default position/velocity gain scaling with actuator gain masks",
+        )
+        declare(
+            "tensor.selected_reset",
+            exact,
+            "Euler selected-row and set_state_tensor_mask tensor reset",
+        )
+        declare(
+            "tensor.selected_reset_publication",
+            exact,
+            "AUTHORITATIVE_VIEWS immediately after set_state_tensor or "
+            "set_state_tensor_mask returns",
+        )
+        declare(
+            "tensor.tracked_body_views",
+            exact,
+            "Four ordered world-frame tracked-body blocks in one public backend read",
+        )
+        declare(
+            "tensor.batched_body_pair_contacts",
+            exact,
+            "Persistent caller-ordered ordered-body-pair aggregate slot blocks "
+            "and contact wrench views",
+        )
+        declare(
+            "tensor.reset_randomization",
+            exact,
+            "Full 16 DR reset terms with actuator gain masks and 5 interval terms",
+        )
+        declare(
+            "tensor.device_reset_randomization",
+            exact,
+            "TensorResetRandomizationPayload is materialized inside the explicit "
+            "tensor-to-host reset boundary",
+        )
+        declare(
+            "tensor.packed_reset",
+            exact,
+            "Host-bridge staged packed reset transaction with committed baselines",
+        )
+        declare(
+            "tensor.packed_reset_mocap",
+            exact,
+            "Selected kinematic entity-root poses cross the explicit host bridge at commit",
+        )
+        declare(
+            "tensor.fixed_variants",
+            exact,
+            "Same-layout fixed-variant routing across per-variant native worlds",
         )
         declare("tensor.host_pre_step_control", unsupported, "Host callbacks remain NumPy-only")
         declare("tensor.packed_host_bridge", exact, "Persistent packed host-bridge plan")
@@ -1038,6 +1130,66 @@ def get_adapter_capabilities(name: str, profile: str = "default") -> CapabilityR
                 )
                 if name == "mujoco"
                 else (),
+            )
+        elif name == "euler":
+            declare(
+                "entity.multiple",
+                exact,
+                "MJCF entity composition with authored layout and ray/render/playback projections.",
+                (CapabilityCondition("entity.asset_format", "mjcf"),),
+            )
+            declare("actuator.position", exact, "Native compiled position actuators are retained.")
+            declare("joint.ball", exact, "Native MJCF joint layout is preserved.")
+            declare(
+                "collision.self",
+                exact,
+                "Compiled geom masks and exclusions are retained exactly as authored; "
+                "the per-entity self_collision toggle cannot be applied and fails closed.",
+                (CapabilityCondition("entity.self_collision", "authored"),),
+            )
+            declare(
+                "collision.exclude",
+                exact,
+                "Scene-level entity-qualified contact_excludes pairs are honored by native "
+                "collision filtering; unknown body references fail closed at composition.",
+                (CapabilityCondition("scene.contact_excludes", "explicit"),),
+            )
+            declare(
+                "entity.gravity_disable",
+                unsupported,
+                "MJCF compilation applies scene gravity to every body; per-entity "
+                "gravity_disabled requests fail closed at composition negotiation.",
+                (CapabilityCondition("entity.gravity_disabled", "explicit"),),
+            )
+            declare(
+                "entity.joint_velocity_limit",
+                unsupported,
+                "MJCF has no joint-velocity-limit concept and the compiled model "
+                "applies none; per-entity joint_velocity_limits requests fail "
+                "closed at composition negotiation.",
+                (CapabilityCondition("entity.joint_velocity_limits", "explicit"),),
+            )
+            declare(
+                "contact.query",
+                exact,
+                "Named MJCF contact sensors, batched body-pair contacts, and contact wrench views.",
+            )
+            declare("sensor.imu", exact, "Named native gyro and accelerometer sensors are exposed.")
+            declare("terrain.heightfield", exact, "MJCF heightfield collision is supported.")
+            declare(
+                "state.final_refresh",
+                exact,
+                "Tracked body pose/velocity and named sensors reflect final-state kinematics.",
+            )
+            declare(
+                "state.sensor_refresh",
+                exact,
+                "Explicit selected-row forward refreshes derived sensors without advancing time.",
+            )
+            declare(
+                "state.callback_refresh",
+                exact,
+                "Tracked body state is refreshed at the beginning of each callback substep.",
             )
         elif name == "drake":
             declare(

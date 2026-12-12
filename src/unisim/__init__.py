@@ -169,6 +169,7 @@ __all__ = [
     "PreStepControlOutput",
     "FakeBackend",
     "DrakeBackend",
+    "EulerBackend",
     "MjwarpBackend",
     "NewtonBackend",
     "NewtonDependencyError",
@@ -239,6 +240,7 @@ def __getattr__(name: str):
     """Resolve optional adapter exports without importing engine SDKs eagerly."""
     modules = {
         "DrakeBackend": (".backend.drake", "DrakeBackend"),
+        "EulerBackend": (".backend.euler", "EulerBackend"),
         "GenesisBackend": (".backend.genesis", "GenesisBackend"),
         "IsaacGymBackend": (".backend.isaacgym", "IsaacGymBackend"),
         "IsaacGymDependencyError": (".backend.isaacgym.dependencies", "IsaacGymDependencyError"),

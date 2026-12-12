@@ -126,6 +126,7 @@ viz = ["viser>=1.1.1,<2"]
 # support-matrix spelling while runtime discovery uses dedicated workers.
 isaacgym = []
 isaacsim = []
+euler = ["euler-unisim"]
 
 [dependency-groups]
 # pyright is pinned to match the sister unilab-rl repository so both projects
